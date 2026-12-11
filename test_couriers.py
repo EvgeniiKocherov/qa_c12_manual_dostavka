@@ -7,11 +7,13 @@ import requests
 from dotenv import load_dotenv
 
 from api_client import CourierAPIClient
+from models import CourierModel 
+
 
 load_dotenv()
 
 
-@pytest.fixture
+@pytest.fixture(scope="session")
 def client():
     """Создаёт клиент API для каждого теста."""
     base_url = os.getenv("API_BASE_URL", "http://127.0.0.1:5001/api")
@@ -37,9 +39,10 @@ class TestCourierClient:
         """Получает курьера, который уже есть на сервере."""
         courier = client.get_courier_by_id(1)
         assert courier["id"] == 1, "Убедитесь, что получен курьер с id=1."
-        assert courier["first_name"] == "Иван", (
-            "Убедитесь, что API вернул правильное имя курьера."
-        )
+        assert courier["first_name"] == "Иван", ("Убедитесь, что API вернул правильное имя курьера.")
+        validated = CourierModel(**courier)
+        assert validated.id == 1
+    
 
     def test_create_courier(self, client, new_courier_data):
         """Создаёт курьера с переданными данными."""
@@ -60,3 +63,31 @@ class TestCourierClient:
         assert result == {"status": "deleted"}, (
             "Убедитесь, что API подтвердил удаление курьера."
         )
+        
+        with pytest.raises(requests.exceptions.HTTPError):
+            client.get_courier_by_id(2)
+
+    def test_update_courier(self, client,new_courier_data):
+        result = client.create_courier(new_courier_data)
+        courier_id = result["id"]
+        update_courier = client.update_courier(courier_id, first_name = "Анатолий")
+        assert update_courier["first_name"] == "Анатолий"
+
+    def test_create_courier_without_first_name(self, client):
+        courier_data_without_first_name = {
+            
+            "last_name": "Петрова",
+            "phone": "+79652365892"
+        }
+        
+        with pytest.raises(requests.exceptions.HTTPError):
+            client.create_courier(courier_data_without_first_name)
+        
+
+    def test_update_courier_nonexistent_id(self, client):
+        courier_id = 999999
+        
+        with pytest.raises(requests.exceptions.HTTPError):
+            client.update_courier(courier_id, first_name="Анатолий")
+        
+        
