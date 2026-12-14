@@ -67,9 +67,9 @@ class TestCourierClient:
         with pytest.raises(requests.exceptions.HTTPError):
             client.get_courier_by_id(2)
 
-    def test_update_courier(self, client,new_courier_data):
-        result = client.create_courier(new_courier_data)
-        courier_id = result["id"]
+    def test_update_courier(self, client):
+        
+        courier_id = 1
         update_courier = client.update_courier(courier_id, first_name = "Анатолий")
         assert update_courier["first_name"] == "Анатолий"
 
