@@ -33,10 +33,10 @@ class CourierAPIClient:
         response.raise_for_status()
         return response.json()
 
-    def update_courier(self, courier_id, **kwargs):
+    def update_courier(self, courier_id, data: dict):
         url = f"{self.base_url}/couriers/{courier_id}"
         headers = self._get_auth_header()
         headers["Content-Type"] = "application/json"
-        response = requests.patch(url, headers=headers, json=kwargs)
+        response = requests.patch(url, headers=headers, json=data)
         response.raise_for_status()
         return response.json()

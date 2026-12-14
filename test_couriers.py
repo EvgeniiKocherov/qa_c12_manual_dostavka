@@ -70,7 +70,7 @@ class TestCourierClient:
     def test_update_courier(self, client):
         
         courier_id = 1
-        update_courier = client.update_courier(courier_id, first_name = "Анатолий")
+        update_courier = client.update_courier(courier_id, {"first_name" : "Анатолий"})
         assert update_courier["first_name"] == "Анатолий"
 
     def test_create_courier_without_first_name(self, client):
@@ -88,6 +88,6 @@ class TestCourierClient:
         courier_id = 999999
         
         with pytest.raises(requests.exceptions.HTTPError):
-            client.update_courier(courier_id, first_name="Анатолий")
+            client.update_courier(courier_id, {"first_name" : "Анатолий"})
         
         
